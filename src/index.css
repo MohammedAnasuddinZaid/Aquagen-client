@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-navy-950: #061021;
+  --color-navy-900: #0a1930;
+  --color-navy-800: #112647;
+  --color-cobalt-600: #1d4ed8;
+  --color-cobalt-500: #2563eb;
+  --color-sky-500: #0284c7;
+}
+
+:root {
+  --aq-ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --aq-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --aq-duration-fast: 180ms;
+  --aq-duration-medium: 420ms;
+  --aq-duration-slow: 720ms;
+  --aq-radius-card: 1rem;
+  --aq-radius-stage: 1.5rem;
+  --aq-motion-distance: 20px;
+  --aq-surface-light: rgba(255, 255, 255, 0.92);
+  --aq-surface-dark: rgba(10, 25, 48, 0.88);
+  --aq-border-light: rgba(148, 163, 184, 0.28);
+  --aq-border-dark: rgba(255, 255, 255, 0.14);
+  --aq-shadow-elevated: 0 20px 40px -24px rgba(10, 25, 48, 0.22);
+  --aq-focus-color: #1d4ed8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: #0b1424;
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Progressive Glass Surfaces with Solid Fallbacks */
+.glass-surface-dark {
+  background: linear-gradient(145deg, rgba(10, 25, 48, 0.92) 0%, rgba(6, 16, 33, 0.9) 100%);
+  border: 1px solid var(--aq-border-dark);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 36px -14px rgba(2, 6, 23, 0.58);
+}
+
+.glass-surface-light {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 249, 252, 0.94) 100%);
+  border: 1px solid var(--aq-border-light);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 12px 28px -16px rgba(10, 25, 48, 0.14);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-surface-dark {
+    background: linear-gradient(145deg, rgba(10, 25, 48, 0.78) 0%, rgba(6, 16, 33, 0.66) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .glass-surface-light {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(247, 249, 252, 0.76) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+
+/* Atmospheric Hero Light Diffusion */
+@keyframes aquagenLightDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.04);
+    opacity: 0.95;
+  }
+}
+
+.hero-light-field {
+  animation: aquagenLightDrift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Interactive Specular Hover Cards (Fine Pointer Devices Only) */
+.architectural-card,
+.architectural-card-dark {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--aq-duration-fast) var(--aq-ease-architectural),
+    border-color var(--aq-duration-fast) var(--aq-ease-architectural),
+    box-shadow var(--aq-duration-medium) var(--aq-ease-architectural);
+}
+
+.architectural-card::before,
+.architectural-card-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms var(--aq-ease-snappy);
+}
+
+.architectural-card::before {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    rgba(29, 78, 216, 0.08),
+    transparent 65%
+  );
+}
+
+.architectural-card-dark::before {
+  background: radial-gradient(
+    460px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    rgba(56, 189, 248, 0.13),
+    transparent 65%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .architectural-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--aq-shadow-elevated);
+  }
+
+  .architectural-card-dark:hover {
+    transform: translateY(-2px);
+  }
+
+  .architectural-card:hover::before,
+  .architectural-card-dark:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Disable pointer-driven hover effects on touch / coarse pointers */
+@media (hover: none), (pointer: coarse) {
+  .architectural-card::before,
+  .architectural-card-dark::before {
+    display: none;
+  }
+}
+
+/* Button Directional Sliding Sheen */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.18) 48%,
+    transparent 75%
+  );
+  transform: translateX(-110%);
+  transition: transform 520ms var(--aq-ease-architectural);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sheen:hover::after {
+    transform: translateX(110%);
+  }
+}
+
+/* Energy & Network Flow Animation */
+@keyframes aquagenFlowDash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.flow-line-animated {
+  stroke-dasharray: 6 6;
+  animation: aquagenFlowDash 2.8s linear infinite;
+}
+
+/* Scroll Hairline Pulse */
+@keyframes aquagenScrollLine {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  35% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
+.scroll-indicator-line {
+  animation: aquagenScrollLine 2.4s var(--aq-ease-architectural) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .architectural-card:hover,
+  .architectural-card-dark:hover {
+    transform: none;
+  }
+
+  .hero-light-field,
+  .flow-line-animated,
+  .scroll-indicator-line {
+    animation: none;
+  }
+
+  .btn-sheen::after {
+    display: none;
+  }
+}

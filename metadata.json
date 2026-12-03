@@ -1,0 +1,6 @@
+{
+  "name": "Aquagen",
+  "description": "Global B2B commercial origination and infrastructure advisory connecting breakthrough data center cooling, behind-the-meter power, and predictive facility AI technologies with operators across North America, the Middle East, and APAC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

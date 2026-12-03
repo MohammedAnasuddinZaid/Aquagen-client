@@ -1,11 +1,192 @@
-<div align="center">
+# Aquagen — B2B Data Center Infrastructure Advisory
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Aquagen is a specialized global commercial origination and infrastructure advisory website connecting breakthrough thermal management, behind-the-meter power, and predictive facility AI innovators with data center operators and builders across North America, the Middle East, and APAC.
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Architecture Overview
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **Frontend (`src/`)**: React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Lucide icons. Single-page architectural layout with sticky navigation, interactive section search, smooth anchor navigation, and an accessible contact enquiry form.
+- **Backend API (`server/`, `server.ts`)**: Express server running on port `3000`, serving Vite middleware in development and the static `dist/` bundle in production, exposing `GET /api/health` and `POST /api/contact`.
+- **Persistence (`server/db.ts`)**: SQLite database (`better-sqlite3`) with WAL mode, versioned schema migrations, parameterized queries, and 10-minute idempotent payload deduplication.
+- **Email Notifications & Retries (`server/emailService.ts`, `server/retryWorker.ts`)**: Nodemailer SMTP notifications routed to `aquagen.ventures@gmail.com` with HTML escaping, header injection prevention, safe error categorization, and bounded exponential-backoff retries.
 
-</div>
+---
+
+## Repository Structure
+
+```text
+├── public/assets/aistudio/     # Supplied Aquagen logo and data center photography
+├── server/
+│   ├── app.ts                  # Express app factory, security middleware, CORS, routes
+│   ├── config.ts               # Environment variable parsing and diagnostics
+│   ├── db.ts                   # SQLite connection, migrations, enquiry store
+│   ├── emailService.ts         # SMTP email builder, HTML escaping, error categorization
+│   ├── rateLimit.ts            # IP-based fixed-window rate limiter
+│   ├── retryWorker.ts          # Bounded exponential-backoff retry processor
+│   ├── validation.ts           # Server-side validation, sanitization, honeypot checks
+│   └── scripts/
+│       └── retryNotifications.ts
+├── server.ts                   # Unified development and production HTTP entrypoint
+├── src/
+│   ├── components/             # Modular React UI components and sections
+│   ├── config/siteConfig.ts    # Editable contact placeholders, assets, enquiry enums
+│   ├── data/siteContent.ts     # Structured domain copy
+│   └── services/
+│       ├── contactService.ts   # Configurable API submission client & validation
+│       └── sectionSearch.ts    # Client-side section jump search
+└── tests/
+    ├── api/contact.test.ts     # Vitest + Supertest API & persistence tests
+    └── frontend/contactForm.test.tsx
+```
+
+---
+
+## Prerequisites
+
+- Node.js `v22+`
+- npm `v10+`
+
+---
+
+## Local Setup & Startup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and adjust values as needed:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Start the unified Express + Vite development server on port `3000`:
+   ```bash
+   npm run dev
+   ```
+
+4. Open `http://localhost:3000` in your browser.
+
+> **Local Development Email Behavior**: If `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_FROM_EMAIL` are left empty, `POST /api/contact` still validates and durably persists enquiries into `./data/aquagen.db` with `email_delivery_status = 'unconfigured'` and returns HTTP `202` with a clear notice to the user. It **never** falsely claims that the business inbox was emailed.
+
+---
+
+## Environment Configuration
+
+### Public Frontend Variable (`.env`)
+- `VITE_API_BASE_URL` — Optional backend origin (leave empty for same-origin `/api/*` routing when served by `server.ts`). Never place private secrets in `VITE_*` variables.
+
+### Server-Side Variables (`.env` / `.env.backend.example`)
+- `PORT` — HTTP port (default `3000`).
+- `NODE_ENV` — `development` or `production`.
+- `TRUST_PROXY` — Set to `true` only behind a trusted reverse proxy so `req.ip` reads the proxy-verified IP cleanly.
+- `ALLOWED_ORIGINS` — Comma-separated CORS allowlist for cross-origin frontend deployments.
+- `DATABASE_PATH` — Path to the SQLite database file (must reside on persistent disk in production, e.g., `/var/data/aquagen/aquagen.db`).
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` — Server-side SMTP credentials.
+- `CONTACT_TO_EMAIL` — Destination inbox (`aquagen.ventures@gmail.com`).
+- `CONTACT_FROM_EMAIL` — Verified sender address used as the SMTP `From` header (`Reply-To` is set to the validated visitor email).
+- `EMAIL_RETRY_MAX_ATTEMPTS` — Maximum delivery attempts before marking an enquiry for manual follow-up (default `3`).
+- `EMAIL_RETRY_POLL_MS` — Background retry poll interval in milliseconds (default `60000`).
+
+---
+
+## API Contract
+
+### `GET /api/health`
+Returns server health, SQLite readiness, and whether SMTP transport is configured (exposes no secrets or paths).
+
+```json
+{
+  "status": "ok",
+  "service": "aquagen-api",
+  "timestamp": "2026-12-03T18:00:00.000Z",
+  "persistence": "ready",
+  "emailTransport": "configured"
+}
+```
+
+### `POST /api/contact`
+Accepts `application/json` (max `32kb`), validates all fields, stores the enquiry durably, and sends the email notification.
+
+**Sample Request (fictional test data):**
+```bash
+curl -X POST http://localhost:3000/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fullName": "Alex Mercer",
+    "email": "alex.mercer@example-infra.com",
+    "company": "Northstar Compute LLC",
+    "role": "Director of Engineering",
+    "enquiryType": "Data Center Operator / Builder",
+    "region": "North America",
+    "message": "Evaluating closed-loop liquid cooling options for a 24 MW brownfield hall."
+  }'
+```
+
+**Sample Response (`201 Created` when email is sent):**
+```json
+{
+  "success": true,
+  "persisted": true,
+  "emailDeliveryStatus": "sent",
+  "reference": "AQG-20261203-A1B2C3",
+  "message": "Your enquiry has been received and our advisory team has been notified."
+}
+```
+
+**Sample Validation Error (`400 Bad Request`):**
+```json
+{
+  "success": false,
+  "message": "Please check the submitted information.",
+  "errors": {
+    "email": "Enter a valid business email address."
+  }
+}
+```
+
+---
+
+## Testing, Linting & Production Build
+
+- Run all automated backend & frontend tests:
+  ```bash
+  npm test
+  ```
+- Typecheck:
+  ```bash
+  npm run lint
+  ```
+- Build frontend production bundle (`dist/`):
+  ```bash
+  npm run build
+  ```
+- Run production server:
+  ```bash
+  NODE_ENV=production npm start
+  ```
+
+---
+
+## Security, Rate Limiting & Recovery
+
+- **Rate Limiting & Abuse Controls**: `POST /api/contact` limits submissions per IP (default `10` requests per `15` minutes) and enforces a hidden honeypot field (`website`), JSON `Content-Type`, and `32kb` payload ceiling.
+- **Email Header & Template Safety**: Single-line fields strip `\r`/`\n` characters to prevent header injection, HTML templates escape all untrusted strings, and `From` always uses the verified `CONTACT_FROM_EMAIL`.
+- **Privacy & Data Retention**: Enquiries are stored in SQLite without any public read/listing endpoint. Periodically purge or archive aged enquiries directly on the server host according to your retention policy.
+- **Recovering Failed Email Notifications**:
+  - When SMTP delivery fails, enquiries remain safely stored with `processing_status = 'retry_scheduled'` (up to `EMAIL_RETRY_MAX_ATTEMPTS`).
+  - Long-lived servers retry automatically on `EMAIL_RETRY_POLL_MS`.
+  - To trigger manual recovery after fixing SMTP credentials or following a restart:
+    ```bash
+    npm run retry-emails
+    ```
+  - Enquiries exceeding `EMAIL_RETRY_MAX_ATTEMPTS` transition to `requires_manual_followup` and can be inspected via SQLite CLI on the host (`SELECT reference, created_at, enquiry_type, last_delivery_error_category FROM enquiries WHERE processing_status = 'requires_manual_followup';`).
+
+---
+
+## Deployment & Known Limitations
+
+- **SQLite Storage**: SQLite requires a single-instance deployment with a persistent mounted volume (`DATABASE_PATH`). If deploying across multiple horizontal replicas or serverless functions, migrate `server/db.ts` to a managed PostgreSQL instance.
+- **Editable Contact Placeholders**: Telephone and Office Address in `src/config/siteConfig.ts` currently display placeholders until final business details are supplied.
+- **Real Gmail Delivery**: Sending real emails to `aquagen.ventures@gmail.com` requires valid SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM_EMAIL`) configured in the runtime environment.
