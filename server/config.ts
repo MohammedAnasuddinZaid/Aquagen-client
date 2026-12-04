@@ -69,12 +69,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const isProduction = nodeEnv === 'production';
   const runningBehindCloudProxy = Boolean(env.K_SERVICE || env.RENDER || env.FLY_APP_NAME);
 
+  const defaultDatabasePath = env.VERCEL
+    ? '/tmp/aquagen/aquagen.db'
+    : path.resolve(process.cwd(), 'data', 'aquagen.db');
+
   return {
     port: parsePositiveInt(env.PORT, 3000),
     nodeEnv,
     isProduction,
-    trustProxy: parseBoolean(env.TRUST_PROXY, runningBehindCloudProxy),
-    databasePath: env.DATABASE_PATH?.trim() || path.resolve(process.cwd(), 'data', 'aquagen.db'),
+    trustProxy: parseBoolean(env.TRUST_PROXY, Boolean(env.VERCEL) || runningBehindCloudProxy),
+    databasePath: env.DATABASE_PATH?.trim() || defaultDatabasePath,
     allowedOrigins: parseAllowedOrigins(env.ALLOWED_ORIGINS, env.APP_URL, isProduction),
     smtp: {
       host: env.SMTP_HOST?.trim() || '',
@@ -108,6 +112,12 @@ export function getStartupDiagnostics(config: ServerConfig): string[] {
   if (config.isProduction && config.allowedOrigins.length === 0) {
     warnings.push(
       'ALLOWED_ORIGINS is empty in production. Only same-origin requests will be permitted across CORS checks.'
+    );
+  }
+
+  if (process.env.VERCEL) {
+    warnings.push(
+      'Running on Vercel serverless. SQLite data in /tmp is ephemeral and not shared reliably across instances/cold starts. Use a managed persistent database for production durability.'
     );
   }
 

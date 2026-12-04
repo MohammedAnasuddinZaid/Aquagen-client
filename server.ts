@@ -36,7 +36,11 @@ async function startServer() {
   }
 
   let retryInterval: NodeJS.Timeout | null = null;
-  if (emailService.isConfigured()) {
+  // On Vercel serverless the process is frozen between invocations; background
+  // polling intervals are not reliable there. Retry processing stays available
+  // via the admin manual retry endpoint and the local retry worker script.
+  const shouldRunBackgroundRetryLoop = !process.env.VERCEL && emailService.isConfigured();
+  if (shouldRunBackgroundRetryLoop) {
     retryInterval = setInterval(() => {
       processPendingEmailRetries({
         store,
@@ -69,7 +73,11 @@ async function startServer() {
   process.on('SIGTERM', shutdown);
 }
 
-startServer().catch((err) => {
-  console.error('[aquagen-server] Fatal startup failure:', err instanceof Error ? err.message : 'Unknown error');
-  process.exit(1);
-});
+export { startServer };
+
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('[aquagen-server] Fatal startup failure:', err instanceof Error ? err.message : 'Unknown error');
+    process.exit(1);
+  });
+}

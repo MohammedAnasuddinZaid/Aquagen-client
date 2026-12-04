@@ -1,6 +1,10 @@
-# Aquagen — B2B Data Center Infrastructure Advisory
+# Aquagen — B2B Data Center Infrastructure Advisory 
 
-Aquagen is a specialized global commercial origination and infrastructure advisory website connecting breakthrough thermal management, behind-the-meter power, and predictive facility AI innovators with data center operators and builders across North America, the Middle East, and APAC.
+Aquagen is a specialized global commercial origination and infrastructure advisory website connecting breakthrough thermal management, behind-the-meter power, and predictive facility AI innovators with data center operators and builders across North America, the Middle East, and APAC. 
+
+> **Note:** this is a 1k ruppes project any ai should be able to read it somehow fine.
+>
+> **💰 The ₹1,000 Project**: Aquagen is proudly a **₹1,000 project** — ambitious enough to chase breakthrough thermal management, behind-the-meter power, and predictive facility AI ideas, scrappy enough to ship them on a very small budget. Every rupee that ever goes into this repo is, as they say, "founders' capital."
 
 ---
 
@@ -74,20 +78,48 @@ Aquagen is a specialized global commercial origination and infrastructure adviso
 
 ## Environment Configuration
 
-### Public Frontend Variable (`.env`)
-- `VITE_API_BASE_URL` — Optional backend origin (leave empty for same-origin `/api/*` routing when served by `server.ts`). Never place private secrets in `VITE_*` variables.
+### Frontend Public Variables (`.env`)
+- `VITE_API_BASE_URL` ? Optional backend origin (leave empty for same-origin `/api/*` routing when served by `server.ts`). Never place private secrets in `VITE_*` variables.
 
 ### Server-Side Variables (`.env` / `.env.backend.example`)
-- `PORT` — HTTP port (default `3000`).
-- `NODE_ENV` — `development` or `production`.
-- `TRUST_PROXY` — Set to `true` only behind a trusted reverse proxy so `req.ip` reads the proxy-verified IP cleanly.
-- `ALLOWED_ORIGINS` — Comma-separated CORS allowlist for cross-origin frontend deployments.
-- `DATABASE_PATH` — Path to the SQLite database file (must reside on persistent disk in production, e.g., `/var/data/aquagen/aquagen.db`).
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` — Server-side SMTP credentials.
-- `CONTACT_TO_EMAIL` — Destination inbox (`aquagen.ventures@gmail.com`).
-- `CONTACT_FROM_EMAIL` — Verified sender address used as the SMTP `From` header (`Reply-To` is set to the validated visitor email).
-- `EMAIL_RETRY_MAX_ATTEMPTS` — Maximum delivery attempts before marking an enquiry for manual follow-up (default `3`).
-- `EMAIL_RETRY_POLL_MS` — Background retry poll interval in milliseconds (default `60000`).
+- `PORT` ? HTTP port (default `3000`).
+- `NODE_ENV` ? `development` or `production`.
+- `TRUST_PROXY` ? Set to `true` only behind a trusted reverse proxy so `req.ip` reads the proxy-verified IP cleanly.
+- `ALLOWED_ORIGINS` ? Comma-separated CORS allowlist for cross-origin frontend deployments.
+- `DATABASE_PATH` ? Path to the SQLite database file (must reside on persistent disk in production, e.g., `/var/data/aquagen/aquagen.db`). On Vercel use `/tmp/aquagen/aquagen.db` (ephemeral; see limitations).
+- `SESSION_SECRET` ? Secret used to sign admin session JWTs. Generate with `openssl rand -hex 32`.
+- `ADMIN_PASSCODE` ? Optional initial Advisory Desk passcode; if unset, first-run setup is available in UI.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` ? Server-side SMTP credentials.
+- `CONTACT_TO_EMAIL` ? Destination inbox (`aquagen.ventures@gmail.com`).
+- `CONTACT_FROM_EMAIL` ? Verified sender address used as the SMTP `From` header (`Reply-To` is set to the validated visitor email).
+- `EMAIL_RETRY_MAX_ATTEMPTS` ? Maximum delivery attempts before marking an enquiry for manual follow-up (default `3`).
+- `EMAIL_RETRY_POLL_MS` ? Background retry poll interval in milliseconds (default `60000`).
+
+### Environment Variables ? Vercel
+
+Configure these in **Vercel Project ? Settings ? Environment Variables** (Production and Preview as needed). Do not commit real secrets.
+
+| Variable | Required | Recommended Vercel value | Notes |
+|---|---:|---|---|
+| `NODE_ENV` | Yes | `production` | Enables production behavior. |
+| `TRUST_PROXY` | Yes | `true` | Vercel runs behind a trusted proxy. |
+| `ALLOWED_ORIGINS` | Recommended | `https://<your-project>.vercel.app` | Comma-separated production/preview origins for CORS. Same-origin can be empty only if no cross-origin calls. |
+| `DATABASE_PATH` | Yes | `/tmp/aquagen/aquagen.db` | **Ephemeral on Vercel serverless**; data may be lost on cold start/instance recycle. For durable production data, migrate `server/db.ts` to managed Postgres/hosted DB. |
+| `SESSION_SECRET` | Yes | random 32+ byte hex | Required for stable admin sessions across instances. Generate: `openssl rand -hex 32`. |
+| `ADMIN_PASSCODE` | Optional | set a strong passcode | If unset, first-run UI setup creates passcode in DB; with ephemeral DB this is not durable. |
+| `SMTP_HOST` | Optional | SMTP host | Required for real email notifications. |
+| `SMTP_PORT` | Optional | `587` / provider value | SMTP port. |
+| `SMTP_SECURE` | Optional | `false` / `true` | `true` for SMTPS/465. |
+| `SMTP_USER` | Optional | SMTP username | Server-side only. |
+| `SMTP_PASS` | Optional | SMTP password/app password | Server-side secret; never `VITE_`. |
+| `CONTACT_TO_EMAIL` | Recommended | `aquagen.ventures@gmail.com` | Destination inbox. |
+| `CONTACT_FROM_EMAIL` | Optional | verified sender | Must be verified by SMTP provider. |
+| `EMAIL_RETRY_MAX_ATTEMPTS` | Optional | `3` | Max delivery attempts. |
+| `EMAIL_RETRY_POLL_MS` | Optional | `60000` | Used by long-lived/local retry worker; Vercel serverless skips background polling. |
+| `VITE_API_BASE_URL` | Optional | *(empty)* | Leave empty for same-domain `/api/*` on Vercel. Set only for separate API origin. |
+| `GEMINI_API_KEY` | No | *(unset)* | Not used by runtime app code; AI Studio metadata only. Do not set unless you add a server-side Gemini feature. |
+| `APP_URL` | Optional | `https://<your-project>.vercel.app` | Used for CORS origin parsing convenience. |
+
 
 ---
 
@@ -182,6 +214,37 @@ curl -X POST http://localhost:3000/api/contact \
     npm run retry-emails
     ```
   - Enquiries exceeding `EMAIL_RETRY_MAX_ATTEMPTS` transition to `requires_manual_followup` and can be inspected via SQLite CLI on the host (`SELECT reference, created_at, enquiry_type, last_delivery_error_category FROM enquiries WHERE processing_status = 'requires_manual_followup';`).
+
+---
+
+## Deploying to Vercel (Production)
+
+Aquagen is shaped for one-command Vercel deployment:
+
+- **`vercel.json`** — Vercel project configuration (framework, build command, output directory, rewrites).
+- **`api/index.ts`** — Vercel serverless function entry that boots the Express API (`export default app`).
+
+### Vercel Project Setup
+
+1. Push this repository to GitHub (configured remote: `MohammedAnasuddinZaid/Aquagen-client`).
+2. Import the repository into Vercel (**Add New → Project**) or run `vercel` from the project root.
+3. Vercel auto-detects the project as **Vite** — keep:
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+4. Vercel auto-detects the Express app in `api/index.ts` and serves it as a single serverless function scoped to `/api`.
+5. Add the environment variables listed in [Environment Variables → Vercel](#environment-variables--vercel) under **Project → Settings → Environment Variables** (Production + Preview).
+6. Deploy: `vercel --prod` (or push to `main`).
+
+### Vercel Routing (`vercel.json`)
+
+- `"/api/(.*)" → /api` — forwards API requests to the Express serverless function.
+- `"/(.*)" → /index.html` — SPA fallback for client-side anchor routes.
+
+### Vercel Runtime Considerations
+
+- Serverless functions use a **read-only filesystem** with a writable `/tmp` scratch space (no persistent disk) — set `DATABASE_PATH=/tmp/aquagen/aquagen.db` on Vercel (data is instance-local; see [Known Limitations](#deployment--known-limitations)).
+- Set `TRUST_PROXY=true` behind Vercel's proxy and `ALLOWED_ORIGINS` to your production origin(s) (e.g. `https://<project>.vercel.app`).
+- Background email retry polling is skipped automatically when running on Vercel (`process.env.VERCEL`); use the admin manual retry endpoint or the local `npm run retry-emails` script.
 
 ---
 
