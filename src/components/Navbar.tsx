@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { NAV_LINKS, SITE_ASSETS } from '../config/siteConfig.ts';
 import { ARCHITECTURAL_EASE } from '../motion/variants.ts';
 import { searchSections } from '../services/sectionSearch.ts';
+import { InstallAppButton } from './InstallAppButton.tsx';
 import { MobileMenu } from './MobileMenu.tsx';
 import { ScrollProgressBar } from './ScrollProgressBar.tsx';
 
@@ -144,8 +145,9 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Search Trigger + Primary Contact Action */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        {/* Zone 3: Search Trigger + Install + Primary Contact Action */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <InstallAppButton variant="nav" className="hidden md:inline-flex" />
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}

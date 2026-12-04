@@ -8,6 +8,7 @@ import { ARCHITECTURAL_EASE } from '../motion/variants.ts';
 import { Button } from './Button.tsx';
 import { HeroAmbientWebGL } from './HeroAmbientWebGL.tsx';
 import { HeroEnergyField } from './HeroEnergyField.tsx';
+import { InstallAppButton } from './InstallAppButton.tsx';
 import { MediaFrame } from './MediaFrame.tsx';
 
 interface HeroSectionProps {
@@ -162,6 +163,7 @@ export function HeroSection({ onNavigate, ambientVideoSrc }: HeroSectionProps) {
               >
                 <span>For Data Center Operators</span>
               </Button>
+              <InstallAppButton variant="hero" className="w-full sm:w-auto" />
             </motion.div>
           </div>
 

@@ -13,7 +13,7 @@ Aquagen is a specialized global commercial origination and infrastructure adviso
 - **Frontend (`src/`)**: React 19 + TypeScript + Tailwind CSS v4 + Motion (`motion/react`) + Lucide icons. Single-page architectural layout with sticky navigation, interactive section search, smooth anchor navigation, and an accessible contact enquiry form.
 - **Backend API (`server/`, `server.ts`)**: Express server running on port `3000`, serving Vite middleware in development and the static `dist/` bundle in production, exposing `GET /api/health` and `POST /api/contact`.
 - **Persistence (`server/db.ts`)**: SQLite database (`better-sqlite3`) with WAL mode, versioned schema migrations, parameterized queries, and 10-minute idempotent payload deduplication.
-- **Email Notifications & Retries (`server/emailService.ts`, `server/retryWorker.ts`)**: Nodemailer SMTP notifications routed to `aquagen.ventures@gmail.com` with HTML escaping, header injection prevention, safe error categorization, and bounded exponential-backoff retries.
+- **Email Notifications & Retries (`server/emailService.ts`, `server/retryWorker.ts`)**: Nodemailer SMTP notifications routed to `s03426891@gmail.com` with HTML escaping, header injection prevention, safe error categorization, and bounded exponential-backoff retries.
 
 ---
 
@@ -90,7 +90,7 @@ Aquagen is a specialized global commercial origination and infrastructure adviso
 - `SESSION_SECRET` ? Secret used to sign admin session JWTs. Generate with `openssl rand -hex 32`.
 - `ADMIN_PASSCODE` ? Optional initial Advisory Desk passcode; if unset, first-run setup is available in UI.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` ? Server-side SMTP credentials.
-- `CONTACT_TO_EMAIL` ? Destination inbox (`aquagen.ventures@gmail.com`).
+- `CONTACT_TO_EMAIL` ? Destination inbox (`s03426891@gmail.com`).
 - `CONTACT_FROM_EMAIL` ? Verified sender address used as the SMTP `From` header (`Reply-To` is set to the validated visitor email).
 - `EMAIL_RETRY_MAX_ATTEMPTS` ? Maximum delivery attempts before marking an enquiry for manual follow-up (default `3`).
 - `EMAIL_RETRY_POLL_MS` ? Background retry poll interval in milliseconds (default `60000`).
@@ -112,7 +112,7 @@ Configure these in **Vercel Project ? Settings ? Environment Variables** (Produc
 | `SMTP_SECURE` | Optional | `false` / `true` | `true` for SMTPS/465. |
 | `SMTP_USER` | Optional | SMTP username | Server-side only. |
 | `SMTP_PASS` | Optional | SMTP password/app password | Server-side secret; never `VITE_`. |
-| `CONTACT_TO_EMAIL` | Recommended | `aquagen.ventures@gmail.com` | Destination inbox. |
+| `CONTACT_TO_EMAIL` | Recommended | `s03426891@gmail.com` | Destination inbox. |
 | `CONTACT_FROM_EMAIL` | Optional | verified sender | Must be verified by SMTP provider. |
 | `EMAIL_RETRY_MAX_ATTEMPTS` | Optional | `3` | Max delivery attempts. |
 | `EMAIL_RETRY_POLL_MS` | Optional | `60000` | Used by long-lived/local retry worker; Vercel serverless skips background polling. |
@@ -217,6 +217,13 @@ curl -X POST http://localhost:3000/api/contact \
 
 ---
 
+## Installable App (PWA)
+
+Aquagen ships as an installable Progressive Web App:
+- **Install button** appears in the navbar, mobile menu, hero, and footer when the browser supports installation (Chrome/Edge/Android). On iOS Safari, the button shows Add-to-Home-Screen instructions.
+- **Manifest**: `public/manifest.webmanifest`; **icons**: `public/icons/*`; **service worker**: `public/sw.js` (registered in production only).
+- No extra Vercel env vars are required for PWA/install. Ensure deployment is served over HTTPS (Vercel default).
+
 ## Deploying to Vercel (Production)
 
 Aquagen is shaped for one-command Vercel deployment:
@@ -252,4 +259,4 @@ Aquagen is shaped for one-command Vercel deployment:
 
 - **SQLite Storage**: SQLite requires a single-instance deployment with a persistent mounted volume (`DATABASE_PATH`). If deploying across multiple horizontal replicas or serverless functions, migrate `server/db.ts` to a managed PostgreSQL instance.
 - **Editable Contact Placeholders**: Telephone and Office Address in `src/config/siteConfig.ts` currently display placeholders until final business details are supplied.
-- **Real Gmail Delivery**: Sending real emails to `aquagen.ventures@gmail.com` requires valid SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM_EMAIL`) configured in the runtime environment.
+- **Real Gmail Delivery**: Sending real emails to `s03426891@gmail.com` requires valid SMTP credentials (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_FROM_EMAIL`) configured in the runtime environment.

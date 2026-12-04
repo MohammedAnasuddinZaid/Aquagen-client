@@ -136,7 +136,7 @@ export const SEARCH_INDEX: SearchableSectionItem[] = [
     title: 'Contact & Strategic Briefing',
     category: 'Enquiries',
     summary:
-      'Submit a commercial enquiry, check an existing reference status, or reach Aquagen via aquagen.ventures@gmail.com and LinkedIn.',
+      'Submit a commercial enquiry, check an existing reference status, or reach Aquagen via s03426891@gmail.com and LinkedIn.',
     keywords: [
       'contact',
       'enquiry',

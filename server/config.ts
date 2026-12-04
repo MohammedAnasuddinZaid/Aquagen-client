@@ -86,7 +86,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       secure: parseBoolean(env.SMTP_SECURE, false),
       user: env.SMTP_USER?.trim() || '',
       pass: env.SMTP_PASS || '',
-      toEmail: env.CONTACT_TO_EMAIL?.trim() || 'aquagen.ventures@gmail.com',
+      toEmail: env.CONTACT_TO_EMAIL?.trim() || 's03426891@gmail.com',
       fromEmail: env.CONTACT_FROM_EMAIL?.trim() || '',
     },
     emailRetryMaxAttempts: parsePositiveInt(env.EMAIL_RETRY_MAX_ATTEMPTS, 3),

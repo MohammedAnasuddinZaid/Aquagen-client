@@ -1,5 +1,6 @@
 import { ArrowUp } from 'lucide-react';
 import { CONTACT_DETAILS, NAV_LINKS, SITE_ASSETS } from '../config/siteConfig.ts';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 interface FooterProps {
   onNavigate: (href: string) => void;
@@ -127,6 +128,7 @@ export function Footer({ onNavigate, onOpenAdvisoryDesk }: FooterProps) {
 
           <div className="flex flex-wrap items-center justify-between sm:justify-end gap-5">
             <span>North America · Middle East · APAC</span>
+            <InstallAppButton variant="footer" />
             {onOpenAdvisoryDesk ? (
               <button
                 type="button"

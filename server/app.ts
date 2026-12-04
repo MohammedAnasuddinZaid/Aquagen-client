@@ -315,7 +315,7 @@ export function createApp(options: CreateAppOptions = {}): AquagenServerContext 
         res.status(500).json({
           success: false,
           message:
-            'Unable to store your enquiry at the moment. Please try again shortly or email aquagen.ventures@gmail.com.',
+            'Unable to store your enquiry at the moment. Please try again shortly or email s03426891@gmail.com.',
         });
         return;
       }

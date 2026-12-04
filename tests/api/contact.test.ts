@@ -21,7 +21,7 @@ function createTestContext(options: {
     SMTP_PORT: '587',
     SMTP_USER: 'notifications@example.com',
     SMTP_PASS: 'test-secret',
-    CONTACT_TO_EMAIL: 'aquagen.ventures@gmail.com',
+    CONTACT_TO_EMAIL: 's03426891@gmail.com',
     CONTACT_FROM_EMAIL: 'Aquagen <notifications@example.com>',
     EMAIL_RETRY_MAX_ATTEMPTS: String(options.emailRetryMaxAttempts ?? 3),
   });
@@ -102,7 +102,7 @@ describe('Aquagen Backend API', () => {
     expect(stored?.attemptCount).toBe(1);
 
     expect(sentMessages).toHaveLength(1);
-    expect(sentMessages[0].to).toBe('aquagen.ventures@gmail.com');
+    expect(sentMessages[0].to).toBe('s03426891@gmail.com');
     expect(sentMessages[0].from).toBe('Aquagen <notifications@example.com>');
     expect(sentMessages[0].replyTo).toBe('jordan.vance@example-datacenter.com');
     expect(sentMessages[0].subject).not.toMatch(/[\r\n]/);

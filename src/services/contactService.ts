@@ -153,7 +153,7 @@ export async function submitContactEnquiry(
         message:
           typeof data?.message === 'string'
             ? data.message
-            : 'Unable to submit your enquiry right now. Please try again or email aquagen.ventures@gmail.com.',
+            : 'Unable to submit your enquiry right now. Please try again or email s03426891@gmail.com.',
         errors:
           data?.errors && typeof data.errors === 'object'
             ? (data.errors as Record<string, string>)
@@ -165,7 +165,7 @@ export async function submitContactEnquiry(
       return {
         success: false,
         message:
-          'Received an unexpected response from the server. Please contact aquagen.ventures@gmail.com directly.',
+          'Received an unexpected response from the server. Please contact s03426891@gmail.com directly.',
       };
     }
 
@@ -189,8 +189,8 @@ export async function submitContactEnquiry(
       success: false,
       networkError: true,
       message: isAbort
-        ? 'The submission timed out. Please retry or email aquagen.ventures@gmail.com directly.'
-        : 'Unable to reach the Aquagen enquiry service. Please check your connection or email aquagen.ventures@gmail.com directly.',
+        ? 'The submission timed out. Please retry or email s03426891@gmail.com directly.'
+        : 'Unable to reach the Aquagen enquiry service. Please check your connection or email s03426891@gmail.com directly.',
     };
   } finally {
     clearTimeout(timeoutHandle);

@@ -23,7 +23,7 @@ export const SITE_ASSETS = {
 } as const;
 
 export const CONTACT_DETAILS = {
-  email: 'aquagen.ventures@gmail.com',
+  email: 's03426891@gmail.com',
   linkedinUrl: 'https://linkedin.com',
   // Editable placeholders until final business phone and office address are supplied
   telephonePlaceholder: '[Telephone number to be added]',

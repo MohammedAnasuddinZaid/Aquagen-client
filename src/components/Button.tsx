@@ -33,7 +33,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors duration-200 active:scale-[0.985] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer';
+  'inline-flex items-center justify-center gap-2 rounded-full px-5 sm:px-6 py-3 text-sm font-semibold tracking-tight transition-colors duration-200 active:scale-[0.985] sm:whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer text-center';
 
 export function Button({ variant = 'primary', children, className = '', ...props }: ButtonProps) {
   const prefersReducedMotion = useReducedMotion();

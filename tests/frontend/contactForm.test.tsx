@@ -111,7 +111,7 @@ describe('ContactForm & contactService', () => {
 
     expect(await screen.findByText(/Enquiry Recorded — Direct Email Available/i)).toBeInTheDocument();
     expect(screen.getByText(/not configured/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /aquagen\.ventures@gmail\.com/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /s03426891@gmail\.com/i })).toBeInTheDocument();
   });
 
   it('displays server validation errors and preserves entered values', async () => {
@@ -146,7 +146,7 @@ describe('ContactForm & contactService', () => {
 
     expect(await screen.findByText(/Enquiry Could Not Be Submitted/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Full Name/i)).toHaveValue('Elena Rostova');
-    expect(screen.getByRole('link', { name: /aquagen\.ventures@gmail\.com/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /s03426891@gmail\.com/i })).toBeInTheDocument();
   });
 
   it('respects configured VITE_API_BASE_URL when submitting enquiries', async () => {

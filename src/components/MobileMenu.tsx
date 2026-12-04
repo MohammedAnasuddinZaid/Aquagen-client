@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { NAV_LINKS } from '../config/siteConfig.ts';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeSection }: Mobil
             exit={{ x: '100%' }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="ml-auto flex h-full w-full max-w-xs flex-col justify-between bg-white p-6 shadow-2xl"
+            className="ml-auto flex h-full w-full max-w-[min(20rem,100vw-1rem)] flex-col justify-between bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] shadow-2xl overflow-y-auto"
           >
             <div>
               <div className="flex items-center justify-between border-b border-slate-200 pb-4">
@@ -91,7 +92,8 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeSection }: Mobil
               </ul>
             </div>
 
-            <div className="border-t border-slate-200 pt-6">
+            <div className="border-t border-slate-200 pt-6 space-y-3">
+              <InstallAppButton variant="nav" className="w-full justify-center h-11 border-[#1D4ED8]/30 bg-[#1D4ED8]/5 text-[#1D4ED8]" />
               <a
                 href="#contact"
                 onClick={(e) => {
@@ -103,8 +105,8 @@ export function MobileMenu({ isOpen, onClose, onNavigate, activeSection }: Mobil
               >
                 Contact Us
               </a>
-              <p className="mt-4 text-center text-xs text-slate-500">
-                North America · Middle East · APAC
+              <p className="pt-1 text-center text-xs text-slate-500">
+                North America ? Middle East ? APAC
               </p>
             </div>
           </motion.nav>

@@ -1,0 +1,15 @@
+{
+  "name": "Aquagen ? Data Center Infrastructure Advisory",
+  "short_name": "Aquagen",
+  "description": "Commercial origination and infrastructure advisory for thermal management, behind-the-meter power, and predictive facility AI.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#061021",
+  "theme_color": "#0A1930",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
